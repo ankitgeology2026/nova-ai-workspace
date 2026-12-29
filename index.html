@@ -1,0 +1,142 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#090b14">
+<title>NOVA — AI Command Centre</title>
+<style>
+*{box-sizing:border-box}
+body{
+ margin:0;background:#090b14;color:#f4f5ff;
+ font-family:Inter,system-ui,Arial,sans-serif;
+ min-height:100vh;
+}
+.app{display:flex;min-height:100vh}
+.sidebar{
+ width:245px;background:#0e1120;border-right:1px solid #25283b;
+ padding:25px 17px;flex-shrink:0;
+}
+.logo{font-size:27px;font-weight:850;letter-spacing:5px;
+ background:linear-gradient(90deg,#a78bfa,#67e8f9);
+ color:transparent;background-clip:text}
+.tag{font-size:10px;color:#777e9c;letter-spacing:3px;margin:5px 0 35px}
+.nav{display:block;width:100%;text-align:left;padding:13px;
+ border:0;border-radius:10px;background:transparent;color:#a8aec7;
+ margin:5px 0;font-size:14px;cursor:pointer}
+.nav.active,.nav:hover{background:#24213b;color:#c4b5fd}
+.main{padding:30px 35px;flex:1;min-width:0}
+.top{display:flex;justify-content:space-between;align-items:center;gap:10px}
+.status{font-size:11px;color:#86efac;background:#14291f;
+ padding:8px 12px;border-radius:30px}
+h1{font-size:clamp(27px,5vw,40px);margin:42px 0 8px}
+.sub{color:#8991ad;font-size:14px}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));
+ gap:16px;margin-top:30px}
+.card{background:linear-gradient(145deg,#171a2b,#111423);
+ border:1px solid #292d43;border-radius:17px;padding:20px;
+ min-height:145px}
+.card .symbol{font-size:25px}
+.card h3{font-size:15px;margin:17px 0 7px}
+.card p{font-size:12px;color:#8e96b2;line-height:1.6;margin:0}
+.section{margin-top:38px}
+.section h2{font-size:18px}
+.workspace{background:#111525;border:1px solid #292d43;
+ border-radius:16px;padding:20px;margin-top:17px}
+textarea{width:100%;height:105px;resize:vertical;background:#090d18;
+ color:white;border:1px solid #343952;border-radius:10px;
+ padding:13px;font:14px inherit;outline:none}
+textarea:focus{border-color:#a78bfa}
+button.action{background:linear-gradient(90deg,#7657d9,#398cae);
+ border:0;color:white;padding:12px 19px;border-radius:9px;
+ font-weight:650;cursor:pointer;margin-top:12px}
+#output{white-space:pre-wrap;color:#b9c2df;font-size:13px;
+ line-height:1.7;margin-top:15px}
+.footer{color:#646c88;font-size:11px;margin-top:40px}
+@media(max-width:650px){
+ .sidebar{width:75px;padding:20px 8px}
+ .logo{font-size:16px;letter-spacing:1px;text-align:center}
+ .tag{display:none}
+ .nav{font-size:0;text-align:center;padding:13px 3px}
+ .nav::first-letter{font-size:17px}
+ .main{padding:22px 15px}
+}
+</style>
+</head>
+<body>
+<div class="app">
+<aside class="sidebar">
+ <div class="logo">NOVA</div>
+ <div class="tag">YOUR AI UNIVERSE</div>
+ <button class="nav active">◈ Overview</button>
+ <button class="nav" onclick="openAI('ChatGPT')">✦ ChatGPT</button>
+ <button class="nav" onclick="openAI('Claude')">✧ Claude</button>
+ <button class="nav" onclick="openAI('Grok')">✺ Grok</button>
+ <button class="nav" onclick="document.getElementById('prompt').focus()">⌘ AI Workspace</button>
+ <button class="nav" onclick="showProjects()">▤ Projects</button>
+ <button class="nav" onclick="showNotes()">▧ Notes</button>
+</aside>
+<main class="main">
+ <div class="top">
+  <div style="font-size:12px;color:#8991ad">PERSONAL COMMAND CENTRE</div>
+  <div class="status">● SYSTEM ONLINE</div>
+ </div>
+ <h1>Welcome to <span style="color:#a78bfa">NOVA.</span></h1>
+ <p class="sub">One universe. Multiple minds. Infinite possibilities.</p>
+ <div class="grid">
+  <div class="card"><div class="symbol">✦</div>
+   <h3>AI Workspace</h3><p>Your space to think, create and work with AI.</p></div>
+  <div class="card"><div class="symbol">⟁</div>
+   <h3>AI Comparison</h3><p>Compare responses from your favourite AI assistants.</p></div>
+  <div class="card"><div class="symbol">▤</div>
+   <h3>Projects</h3><p>Keep your ideas and projects organised.</p></div>
+  <div class="card"><div class="symbol">⌘</div>
+   <h3>Prompt Library</h3><p>Build a collection of your best prompts.</p></div>
+ </div>
+ <section class="section">
+  <h2>✧ Quick AI Workspace</h2>
+  <div class="workspace">
+   <p class="sub">What would you like to work on today?</p>
+   <textarea id="prompt" placeholder="Write an idea, question or prompt..."></textarea>
+   <br>
+   <button class="action" onclick="savePrompt()">Save prompt locally ↗</button>
+   <div id="output"></div>
+  </div>
+ </section>
+ <div class="footer">NOVA v0.1 · BUILT FOR YOUR UNIVERSE</div>
+</main>
+</div>
+<script>
+function openAI(name){
+ const urls={
+  ChatGPT:"https://chatgpt.com/",
+  Claude:"https://claude.ai/",
+  Grok:"https://grok.com/"
+ };
+ window.open(urls[name],"_blank");
+}
+function savePrompt(){
+ const box=document.getElementById("prompt");
+ const value=box.value.trim();
+ if(!value){alert("Write something first!");return;}
+ try{
+  let items=JSON.parse(localStorage.getItem("nova_prompts")||"[]");
+  items.push({text:value,date:new Date().toLocaleString()});
+  localStorage.setItem("nova_prompts",JSON.stringify(items));
+  document.getElementById("output").textContent=
+   "✓ Prompt saved successfully on this device.";
+  box.value="";
+ }catch(e){
+  document.getElementById("output").textContent="Storage unavailable.";
+ }
+}
+function showProjects(){
+ alert("Your NOVA project workspace is coming soon!");
+}
+function showNotes(){
+ alert("Your NOVA notes workspace is coming soon!");
+}
+</script>
+</body>
+</html>
